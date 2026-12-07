@@ -72,7 +72,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
       - run: docker build -t vulnprio:ci .
       - name: Trivy image scan
         run: >-
@@ -80,7 +79,9 @@ jobs:
           aquasec/trivy:0.74.0@sha256:62b1e65e8869bc4b4c6aa4fa2b21595256c7c2f6018a9d9ad61caf87187c1969 image --quiet --format json vulnprio:ci > trivy.json
       - name: Gate on vulnprio's own ranking (dogfooding)
         # Fails on fixable P1/P2 (KEV or EPSS >= 10%), on expired waivers, or if KEV/EPSS are unreachable.
-        run: uv run vulnprio gate trivy.json --fail-on P1,P2 --waivers .vulnprio-waivers
+        uses: ./
+        with:
+          scan: trivy.json
 
   secrets:
     runs-on: ubuntu-latest

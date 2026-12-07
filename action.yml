@@ -1,0 +1,31 @@
+name: vulnprio
+description: Gate scanner findings using CISA KEV and FIRST EPSS exploitation data.
+branding:
+  icon: shield
+  color: orange
+inputs:
+  scan:
+    description: Path to a Trivy JSON, Grype JSON, SARIF, or CSV scan in the caller's working directory; gzip is supported.
+    required: true
+  fail-on:
+    description: Comma-separated priorities that fail the gate.
+    default: P1,P2
+  waivers:
+    description: Path to the caller's expiring CVE waiver file; a missing file means no waivers.
+    default: .vulnprio-waivers
+  include-unfixed:
+    description: Also fail on findings without a published fix; true or false.
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+    - name: Gate vulnerability scan
+      shell: bash
+      env:
+        GITHUB_ACTION_PATH: ${{ github.action_path }}
+        VULNPRIO_SCAN: ${{ inputs.scan }}
+        VULNPRIO_FAIL_ON: ${{ inputs.fail-on }}
+        VULNPRIO_WAIVERS: ${{ inputs.waivers }}
+        VULNPRIO_INCLUDE_UNFIXED: ${{ inputs.include-unfixed }}
+      run: bash "$GITHUB_ACTION_PATH/scripts/action_gate.sh"
