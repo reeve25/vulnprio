@@ -66,6 +66,37 @@ vulnprio gate scan.json               # exit 1 on fixable P1/P2 findings; waiver
 
 This repo gates its own container image the same way ([`ci.yml`](.github/workflows/ci.yml), job `image`).
 
+### Use the GitHub Action
+
+Check out your repository and generate a scan, then pass its path to vulnprio:
+
+```yaml
+permissions:
+  contents: read
+
+jobs:
+  vulnerabilities:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Generate scan.json with Trivy or Grype, or download it from an earlier job.
+      - uses: reeve25/vulnprio@feat/reusable-github-action # pin a full commit SHA for production
+        with:
+          scan: scan.json
+```
+
+The Action installs Python 3.12 and the dependencies from its own `uv.lock`. Scan and waiver paths resolve in your
+working directory. It accepts Trivy JSON, Grype JSON, SARIF or CSV, including gzip files. No AWS credentials are needed.
+
+| Input | Default | Purpose |
+|---|---|---|
+| `scan` | required | Scanner output file. |
+| `fail-on` | `P1,P2` | Priorities that block the job. |
+| `waivers` | `.vulnprio-waivers` | Expiring CVE waivers; a missing file means none. |
+| `include-unfixed` | `'false'` | Set to `'true'` to also block findings without a published fix. |
+
+The step fails on blocking findings, malformed input, expired waivers, or unavailable KEV/EPSS data.
+
 ## Architecture
 
 ```mermaid
