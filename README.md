@@ -80,7 +80,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Generate scan.json with Trivy or Grype, or download it from an earlier job.
-      - uses: reeve25/vulnprio@feat/reusable-github-action # pin a full commit SHA for production
+      - uses: reeve25/vulnprio@f99cd9d266a02b3768bf784a0a6901a42c0214f0
         with:
           scan: scan.json
 ```
